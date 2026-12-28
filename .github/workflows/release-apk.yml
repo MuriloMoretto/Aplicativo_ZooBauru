@@ -1,0 +1,64 @@
+# Compila o APK do Zoo Bauru.
+# - Ao criar uma tag de versão (ex.: v1.0.0), anexa o APK à release.
+# - Ao rodar manualmente (aba Actions), só gera o APK para teste.
+name: Gerar APK
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  FLUTTER_VERSION: '3.29.3'
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Instalar o Flutter
+        run: |
+          git clone --quiet --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+
+      - name: Baixar as dependências
+        run: flutter pub get
+
+      - name: Compilar o APK
+        run: |
+          args=(--release --build-number "$GITHUB_RUN_NUMBER")
+          nome="ZooBauru-teste.apk"
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            args+=(--build-name "${GITHUB_REF_NAME#v}")
+            nome="ZooBauru-$GITHUB_REF_NAME.apk"
+          fi
+          flutter build apk "${args[@]}"
+          cp build/app/outputs/flutter-apk/app-release.apk "$nome"
+          echo "APK=$nome" >> "$GITHUB_ENV"
+
+      - name: Guardar o APK de teste
+        if: github.ref_type != 'tag'
+        uses: actions/upload-artifact@v5
+        with:
+          name: ZooBauru-teste
+          path: ${{ env.APK }}
+
+      - name: Anexar o APK à release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release create "$GITHUB_REF_NAME" --verify-tag --title "Zoo Bauru $GITHUB_REF_NAME" --generate-notes
+          fi
+          gh release upload "$GITHUB_REF_NAME" "$APK" --clobber

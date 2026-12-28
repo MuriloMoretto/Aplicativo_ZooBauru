@@ -16,6 +16,7 @@ Explore o mapa, toque em um animal, conheça suas curiosidades e ouça o som que
 [Sobre](#sobre) •
 [Funcionalidades](#funcionalidades) •
 [Animais](#animais) •
+[Baixar](#baixar) •
 [Como executar](#como-executar) •
 [Estrutura](#estrutura-do-projeto) •
 [Equipe](#equipe)
@@ -117,6 +118,14 @@ As fichas, fotos e sons ficam dentro do aplicativo e **funcionam sem internet**.
 | [url_launcher](https://pub.dev/packages/url_launcher) | Abertura dos artigos da Wikipédia |
 | [flutter_launcher_icons](https://pub.dev/packages/flutter_launcher_icons) | Geração do ícone do aplicativo |
 
+## Baixar
+
+1. No celular Android, abra a página de [**Releases**](https://github.com/MuriloMoretto/Aplicativo_ZooBauru/releases) e baixe o arquivo `.apk` da versão mais recente.
+2. Abra o arquivo e, se o Android pedir, permita a instalação de apps dessa fonte.
+
+> [!NOTE]
+> Este é um projeto acadêmico e não está publicado na Play Store. Se já tiver uma versão instalada, desinstale-a antes de instalar a nova.
+
 ## Como executar
 
 ### Pré-requisitos
@@ -135,33 +144,13 @@ cd Aplicativo_ZooBauru
 flutter pub get
 ```
 
-### 2. Configure a assinatura
-
-O Gradle lê os dados de assinatura em `android/key.properties`, que não é versionado por segurança. Se você ainda não tem uma keystore, crie uma:
-
-```bash
-keytool -genkey -v -keystore android/app/upload-keystore.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload
-```
-
-Depois, crie o arquivo `android/key.properties`:
-
-```properties
-storePassword=SUA_SENHA
-keyPassword=SUA_SENHA
-keyAlias=upload
-storeFile=upload-keystore.jks
-```
-
-> [!WARNING]
-> Nunca envie a keystore nem o `key.properties` para o repositório. O `.gitignore` do projeto já ignora os dois.
-
-### 3. Execute
+### 2. Execute
 
 ```bash
 flutter run
 ```
 
-Para gerar o APK de distribuição:
+Para gerar o APK:
 
 ```bash
 flutter build apk --release
